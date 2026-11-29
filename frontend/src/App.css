@@ -2597,3 +2597,149 @@ html, body {
   border: 1px solid rgba(255,255,255,0.15);
 }
 
+
+/* ===== STARS DROP PROFILE REDESIGN ===== */
+
+.profile-menu-card {
+  background: linear-gradient(145deg, #555762 0%, #343640 52%, #20222b 100%) !important;
+  border: 1px solid rgba(210, 195, 255, 0.42) !important;
+  color: #ffffff !important;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,0.22),
+    0 8px 24px rgba(0,0,0,0.32),
+    0 0 16px rgba(143, 100, 255, 0.12) !important;
+}
+
+.profile-menu-card strong {
+  color: #ffffff !important;
+  font-size: 18px !important;
+  text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+}
+
+.profile-menu-card small {
+  color: #e1dcf2 !important;
+  opacity: 1 !important;
+}
+
+.profile-screen > .back-button {
+  min-height: 48px;
+  padding: 12px 24px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #9668ed, #6037b5) !important;
+  border: 1px solid rgba(210, 185, 255, 0.55) !important;
+  color: #ffffff !important;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,0.25),
+    0 6px 16px rgba(111, 65, 205, 0.35) !important;
+  animation: none !important;
+}
+
+.profile-screen > .back-button:active {
+  transform: scale(0.96);
+}
+
+.profile-hero {
+  background: linear-gradient(145deg, #292536, #17151f) !important;
+  border: 1px solid rgba(170, 135, 255, 0.28);
+  border-radius: 22px;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+}
+
+.profile-hero h1 {
+  color: #ffffff !important;
+}
+
+.profile-details-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  margin-top: 18px;
+  border-radius: 24px;
+  background: linear-gradient(155deg, #292733, #191820 75%);
+  border: 1px solid rgba(177, 151, 235, 0.25);
+  box-shadow:
+    inset 0 1px 2px rgba(255,255,255,0.09),
+    0 10px 26px rgba(0,0,0,0.28);
+}
+
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.profile-info-item {
+  min-width: 0;
+  padding: 14px 12px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #393744, #292733);
+  border: 1px solid rgba(255,255,255,0.09);
+  box-shadow: inset 0 1px 2px rgba(255,255,255,0.07);
+}
+
+.profile-info-item .address-label {
+  margin-bottom: 8px;
+  color: #bdb4d2 !important;
+  font-size: 11px;
+}
+
+.profile-info-item strong {
+  display: block;
+  color: #ffffff;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.profile-balance-panel {
+  padding: 20px 16px;
+  border-radius: 19px;
+  text-align: center;
+  background: linear-gradient(145deg, #393044, #211c2d);
+  border: 1px solid rgba(201, 166, 255, 0.32);
+  box-shadow:
+    inset 0 1px 3px rgba(255,255,255,0.12),
+    0 5px 18px rgba(0,0,0,0.2);
+}
+
+.profile-balance-panel .address-label {
+  color: #d0c2e9 !important;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.profile-balance-panel .daily-stars-balance {
+  color: #ffd66b !important;
+  font-size: 34px;
+  font-weight: 900;
+  text-shadow: 0 0 16px rgba(255, 198, 76, 0.2);
+}
+
+.profile-balance-panel .daily-stars-balance span {
+  color: #fff0bd !important;
+  font-size: 17px;
+}
+
+@media (max-width: 360px) {
+  .profile-details-card {
+    padding: 12px;
+  }
+
+  .profile-info-grid {
+    gap: 8px;
+  }
+
+  .profile-info-item {
+    padding: 12px 9px;
+  }
+
+  .profile-info-item strong {
+    font-size: 12px;
+  }
+}
+
+/* ===== END PROFILE REDESIGN ===== */
+

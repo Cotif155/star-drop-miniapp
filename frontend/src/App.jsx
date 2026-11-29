@@ -1171,18 +1171,26 @@ export default function App() {
             <p>{t.loading}</p>
           </div>
         ) : profileData ? (
-          <div className="details-card profile-details-card">
-            <div className="address-label">{t.profileTelegramId}</div>
-            <strong>{profileData.telegram_id}</strong>
+          <div className="profile-details-card">
+            <div className="profile-info-grid">
+              <div className="profile-info-item">
+                <div className="address-label">{t.profileTelegramId}</div>
+                <strong>{profileData.telegram_id}</strong>
+              </div>
 
-            <div className="address-label">{t.profileUsername}</div>
-            <strong>
-              {profileData.username ? "@" + profileData.username : "—"}
-            </strong>
+              <div className="profile-info-item">
+                <div className="address-label">{t.profileUsername}</div>
+                <strong>
+                  {profileData.username ? "@" + profileData.username : "—"}
+                </strong>
+              </div>
+            </div>
 
-            <div className="address-label">{t.profileBalance}</div>
-            <div className="daily-stars-balance">
-              {Number(profileData.balance || 0).toFixed(2)} <span>USDT</span>
+            <div className="profile-balance-panel">
+              <div className="address-label">{t.profileBalance}</div>
+              <div className="daily-stars-balance">
+                {Number(profileData.balance || 0).toFixed(2)} <span>USDT</span>
+              </div>
             </div>
           </div>
         ) : (
