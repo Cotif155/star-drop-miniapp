@@ -114,6 +114,10 @@ const words = {
     dailyHours: "год",
     dailyMinutes: "хв",
     dailySeconds: "сек",
+    profileTitle: "Мій профіль",
+    profileTelegramId: "Telegram ID",
+    profileUsername: "Ім’я користувача",
+    profileBalance: "Баланс USDT",
   },
   RU: {
     title: "Каталог Stars",
@@ -202,6 +206,10 @@ const words = {
     dailyHours: "ч",
     dailyMinutes: "мин",
     dailySeconds: "сек",
+    profileTitle: "Мой профиль",
+    profileTelegramId: "Telegram ID",
+    profileUsername: "Имя пользователя",
+    profileBalance: "Баланс USDT",
   },
   EN: {
     title: "Stars Catalog",
@@ -290,6 +298,10 @@ const words = {
     dailyHours: "h",
     dailyMinutes: "m",
     dailySeconds: "s",
+    profileTitle: "My profile",
+    profileTelegramId: "Telegram ID",
+    profileUsername: "Username",
+    profileBalance: "USDT balance",
   },
 };
 export default function App() {
@@ -317,6 +329,8 @@ export default function App() {
   const [dailyClaimLoading, setDailyClaimLoading] = useState(false);
   const [dailyWithdrawLoading, setDailyWithdrawLoading] = useState(false);
   const [dailyNow, setDailyNow] = useState(Date.now());
+  const [profileData, setProfileData] = useState(null);
+  const [profileLoading, setProfileLoading] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setDailyNow(Date.now()), 1000);
@@ -551,6 +565,35 @@ export default function App() {
     }
   }
 
+  async function loadProfile() {
+    setScreen("profile");
+    setProfileLoading(true);
+
+    try {
+      const response = await fetch("/api/usdt-balance/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || ""
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || "Profile request failed");
+      }
+
+      setProfileData(result);
+    } catch (error) {
+      console.error("USDT profile error:", error);
+      setProfileData(null);
+      alert(t.error);
+    } finally {
+      setProfileLoading(false);
+    }
+  }
+
   async function loadReferral() {
     setScreen("referral");
     setReferralLoading(true);
@@ -770,6 +813,11 @@ export default function App() {
               <span className="home-menu-icon">⭐</span>
               <strong>{t.dailyCard}</strong>
               <small>{t.dailySubtitle}</small>
+            </button>
+            <button className="home-menu-card profile-menu-card" onClick={loadProfile}>
+              <span className="home-menu-icon">👤</span>
+              <strong>{t.profileTitle}</strong>
+              <small>{t.profileBalance}</small>
             </button>
             <button className="home-menu-card ton-test-menu-card" onClick={() => setScreen("ton-test")}>
               <span className="home-menu-icon">💎</span>
@@ -1101,6 +1149,46 @@ export default function App() {
           <div className="details-card">
             <p>{t.error}</p>
             <button className="primary-button" onClick={loadDailyStars}>
+              {language === "RU" ? "Попробовать снова" : language === "EN" ? "Try again" : "Спробувати ще раз"}
+            </button>
+          </div>
+        )}
+      </section>
+    )}
+
+    {screen === "profile" && (
+      <section className="content-screen profile-screen">
+        <button className="back-button" onClick={() => setScreen("catalog")}>
+          ← {t.back}
+        </button>
+
+        <section className="hero profile-hero">
+          <h1>👤 {t.profileTitle}</h1>
+        </section>
+
+        {profileLoading ? (
+          <div className="details-card">
+            <p>{t.loading}</p>
+          </div>
+        ) : profileData ? (
+          <div className="details-card profile-details-card">
+            <div className="address-label">{t.profileTelegramId}</div>
+            <strong>{profileData.telegram_id}</strong>
+
+            <div className="address-label">{t.profileUsername}</div>
+            <strong>
+              {profileData.username ? "@" + profileData.username : "—"}
+            </strong>
+
+            <div className="address-label">{t.profileBalance}</div>
+            <div className="daily-stars-balance">
+              {Number(profileData.balance || 0).toFixed(2)} <span>USDT</span>
+            </div>
+          </div>
+        ) : (
+          <div className="details-card">
+            <p>{t.error}</p>
+            <button className="primary-button" onClick={loadProfile}>
               {language === "RU" ? "Попробовать снова" : language === "EN" ? "Try again" : "Спробувати ще раз"}
             </button>
           </div>

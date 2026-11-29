@@ -7,6 +7,7 @@ import {
 } from "./referrals.js";
 import { createDailyStarsHandlers } from "./daily-stars.js";
 import { createTonTestHandlers } from "./ton-test.js";
+import { createUsdtBalanceHandlers } from "./usdt-balance.js";
 try {
   process.loadEnvFile(".env");
 } catch {}
@@ -471,6 +472,13 @@ const tonTest = createTonTestHandlers({
   supabaseKey: SUPABASE_KEY
 });
 
+const usdtBalance = createUsdtBalanceHandlers({
+  database,
+  botToken: BOT_TOKEN,
+  toncenterApiKey: process.env.TONCENTER_API_KEY,
+  receiverAddress: process.env.TON_TEST_RECEIVER_ADDRESS
+});
+
 
 async function handleXrocketWebhook(req, res) {
   try {
@@ -698,6 +706,11 @@ const server = createServer(async function(req, res) {
 
   if (req.method === "POST" && req.url === "/api/daily-stars/withdraw") {
     await dailyStars.withdraw(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/usdt-balance/profile") {
+    await usdtBalance.profile(req, res);
     return;
   }
 
