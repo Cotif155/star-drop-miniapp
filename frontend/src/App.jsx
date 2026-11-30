@@ -1517,11 +1517,10 @@ export default function App() {
           <input
             id="deposit-amount"
             className="deposit-amount-input"
-            type="number"
-            min="0.10"
-            step="0.000001"
+            type="text"
+            inputMode="decimal"
             value={depositAmount}
-            onChange={(event) => setDepositAmount(event.target.value)}
+            onChange={(event) => setDepositAmount(event.target.value.replace(",", "."))}
             disabled={depositLoading}
           />
           <p className="deposit-hint">{t.depositMinimum}</p>
