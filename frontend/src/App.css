@@ -2762,10 +2762,12 @@ html, body {
   width: 100%;
   box-sizing: border-box;
   padding: 15px;
-  border: 1px solid rgba(255, 214, 107, 0.35);
+  border: 1px solid rgba(255, 190, 60, 0.65);
   border-radius: 13px;
-  background: rgba(255, 255, 255, 0.07);
-  color: #fff;
+  background: #f5f5f5;
+  color: #171717;
+  -webkit-text-fill-color: #171717;
+  caret-color: #171717;
   font-size: 20px;
   font-weight: 700;
   outline: none;
