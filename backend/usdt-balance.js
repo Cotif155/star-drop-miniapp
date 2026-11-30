@@ -64,10 +64,16 @@ async function getSenderJettonWallet(walletAddress, apiKey) {
 
   const data = await response.json();
   const item = data.result?.stack?.[0];
-  const boc = Array.isArray(item) ? item[1] : null;
+  const bocValue = Array.isArray(item) ? item[1] : null;
+  const boc =
+    typeof bocValue === "string"
+      ? bocValue
+      : typeof bocValue?.bytes === "string"
+        ? bocValue.bytes
+        : null;
 
   if (!data.ok || !boc) {
-    throw new Error("Sender USDT Jetton Wallet not found");
+    throw new Error("Sender USDT Jetton Wallet BOC is missing or invalid");
   }
 
   const address = Cell.fromBoc(
