@@ -8,6 +8,7 @@ import {
 import { createDailyStarsHandlers } from "./daily-stars.js";
 import { createTonTestHandlers } from "./ton-test.js";
 import { createUsdtBalanceHandlers } from "./usdt-balance.js";
+import { createUsdtDepositScanner } from "./usdt-deposit-scanner.js";
 try {
   process.loadEnvFile(".env");
 } catch {}
@@ -53,7 +54,7 @@ async function telegram(method, data) {
   );
   return await response.json();
 }
-async function database(path, method, body) {
+async function database(path, method, body, prefer) {
   const response = await fetch(
     SUPABASE_URL + "/rest/v1/" + path,
     {
@@ -61,7 +62,7 @@ async function database(path, method, body) {
       headers: {
         apikey: SUPABASE_KEY,
         "Content-Type": "application/json",
-        Prefer: "resolution=merge-duplicates,return=minimal"
+        Prefer: prefer || "resolution=merge-duplicates,return=minimal"
       },
       body: body ? JSON.stringify(body) : undefined
     }
@@ -476,7 +477,17 @@ const usdtBalance = createUsdtBalanceHandlers({
   database,
   botToken: BOT_TOKEN,
   toncenterApiKey: process.env.TONCENTER_API_KEY,
-  receiverAddress: process.env.TON_TEST_RECEIVER_ADDRESS
+  receiverAddress: process.env.USDT_DEPOSIT_RECEIVER_ADDRESS,
+  prices,
+  packages,
+  telegram,
+  adminId: ADMIN_ID
+});
+
+const usdtDepositScanner = createUsdtDepositScanner({
+  database,
+  toncenterApiKey: process.env.TONCENTER_API_KEY,
+  receiverAddress: process.env.USDT_DEPOSIT_RECEIVER_ADDRESS
 });
 
 
@@ -667,7 +678,15 @@ const server = createServer(async function(req, res) {
     await handleXrocketWebhook(req, res);
     return;
   }
+if (req.method === "POST" && req.url === "/api/usdt-balance/deposit/create") {
+  await usdtBalance.createDeposit(req, res);
+  return;
+}
 
+if (req.method === "POST" && req.url === "/api/usdt-balance/purchase") {
+  await usdtBalance.purchase(req, res);
+  return;
+}
   if (req.method === "POST" && req.url === "/api/order") {
 
     await handleOrder(req, res);
@@ -799,6 +818,15 @@ const server = createServer(async function(req, res) {
 });
 server.listen(PORT, "0.0.0.0", function() {
   console.log("STARS DROP backend працює на порті " + PORT);
+  const scanUsdtDeposits = function() {
+    usdtDepositScanner.scanPendingDeposits().catch(function(error) {
+      console.error("USDT deposit scan failed:", error.message);
+    });
+  };
+
+  scanUsdtDeposits();
+  setInterval(scanUsdtDeposits, 15000);
+
   if (
     BOT_TOKEN &&
     WEBHOOK_SECRET &&

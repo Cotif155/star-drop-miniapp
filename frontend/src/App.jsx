@@ -118,6 +118,26 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Ім’я користувача",
     profileBalance: "Баланс USDT",
+    balancePaymentTitle: "Баланс STARS DROP",
+    balanceAvailable: "Доступно на балансі",
+    balanceLoading: "Завантажуємо баланс...",
+    balanceLoadError: "Не вдалося завантажити баланс.",
+    balanceBuy: "Оплатити з балансу",
+    balanceTopUp: "Поповнити баланс",
+    balanceInsufficient: "Недостатньо USDT на балансі. Поповніть баланс, щоб продовжити.",
+    balancePurchaseSuccess: "Заявку прийнято! Stars будуть надіслані адміністратором вручну.",
+    balanceNotificationPending: "Оплату прийнято, але сповіщення адміністратору ще не підтверджено. Повторіть спробу — кошти вдруге не спишуться.",
+    balancePurchaseError: "Не вдалося оплатити з балансу. Спробуйте ще раз.",
+    depositTopUp: "Поповнити баланс",
+    depositTitle: "Поповнення балансу",
+    depositAmount: "Сума поповнення (USDT)",
+    depositCreate: "Поповнити через Wallet",
+    depositWalletRequired: "Спочатку підключіть TON Wallet",
+    depositSent: "USDT відправлено. Баланс оновиться після підтвердження транзакції.",
+    depositMinimum: "Мінімальна сума — 0,10 USDT",
+    depositError: "Не вдалося створити реквізити поповнення",
+    depositHint: "Надішліть точну суму USDT у мережі TON та обов’язково вкажіть Memo."
+
   },
   RU: {
     title: "Каталог Stars",
@@ -210,6 +230,25 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Имя пользователя",
     profileBalance: "Баланс USDT",
+    balancePaymentTitle: "Баланс STARS DROP",
+    balanceAvailable: "Доступно на балансе",
+    balanceLoading: "Загружаем баланс...",
+    balanceLoadError: "Не удалось загрузить баланс.",
+    balanceBuy: "Оплатить с баланса",
+    balanceTopUp: "Пополнить баланс",
+    balanceInsufficient: "Недостаточно USDT на балансе. Пополните баланс, чтобы продолжить.",
+    balancePurchaseSuccess: "Заявка принята! Stars будут отправлены администратором вручную.",
+    balanceNotificationPending: "Оплата принята, но уведомление администратору ещё не подтверждено. Повторите попытку — средства повторно не спишутся.",
+    balancePurchaseError: "Не удалось оплатить с баланса. Попробуйте ещё раз.",
+    depositTopUp: "Пополнить баланс",
+    depositTitle: "Пополнение баланса",
+    depositAmount: "Сумма пополнения (USDT)",
+    depositCreate: "Пополнить через Wallet",
+    depositWalletRequired: "Сначала подключите TON Wallet",
+    depositSent: "USDT отправлены. Баланс обновится после подтверждения транзакции.",
+    depositMinimum: "Минимальная сумма — 0,10 USDT",
+    depositError: "Не удалось создать реквизиты пополнения",
+    depositHint: "Отправьте точную сумму USDT в сети TON и обязательно укажите Memo."
   },
   EN: {
     title: "Stars Catalog",
@@ -302,6 +341,25 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Username",
     profileBalance: "USDT balance",
+    balancePaymentTitle: "STARS DROP balance",
+    balanceAvailable: "Available balance",
+    balanceLoading: "Loading balance...",
+    balanceLoadError: "Could not load the balance.",
+    balanceBuy: "Pay with balance",
+    balanceTopUp: "Top up balance",
+    balanceInsufficient: "Insufficient USDT balance. Top up your balance to continue.",
+    balancePurchaseSuccess: "Order accepted! Stars will be delivered manually by the administrator.",
+    balanceNotificationPending: "Payment accepted, but the admin notification is not confirmed yet. Retry — your balance will not be charged again.",
+    balancePurchaseError: "Could not pay with the balance. Please try again.",
+    depositTopUp: "Top up balance",
+    depositTitle: "Balance top-up",
+    depositAmount: "Top-up amount (USDT)",
+    depositCreate: "Top up via Wallet",
+    depositWalletRequired: "Connect your TON Wallet first",
+    depositSent: "USDT sent. Your balance will update after the transaction is confirmed.",
+    depositMinimum: "Minimum amount — 0.10 USDT",
+    depositError: "Could not create deposit details",
+    depositHint: "Send the exact USDT amount on the TON network and include the Memo."
   },
 };
 export default function App() {
@@ -331,6 +389,18 @@ export default function App() {
   const [dailyNow, setDailyNow] = useState(Date.now());
   const [profileData, setProfileData] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
+  const [depositAmount, setDepositAmount] = useState("0.10");
+  const [depositLoading, setDepositLoading] = useState(false);
+  const [depositData, setDepositData] = useState(null);
+  const [balanceLoading, setBalanceLoading] = useState(false);
+  const [balanceLoadError, setBalanceLoadError] = useState("");
+  const [balancePurchaseLoading, setBalancePurchaseLoading] = useState(false);
+  const [balancePurchaseMessage, setBalancePurchaseMessage] = useState("");
+  const [balanceInsufficient, setBalanceInsufficient] = useState(false);
+  const [balancePurchaseCompleted, setBalancePurchaseCompleted] = useState(false);
+  const [balancePurchaseRequestId, setBalancePurchaseRequestId] = useState(null);
+  const [balancePurchaseRequestStars, setBalancePurchaseRequestStars] = useState(null);
+
 
   useEffect(() => {
     const timer = setInterval(() => setDailyNow(Date.now()), 1000);
@@ -593,6 +663,183 @@ export default function App() {
       setProfileLoading(false);
     }
   }
+
+  async function refreshUsdtBalance() {
+    setBalanceLoading(true);
+    setBalanceLoadError("");
+    try {
+      const response = await fetch("/api/usdt-balance/profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || ""
+        })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Balance request failed");
+      setProfileData(result);
+      return true;
+    } catch (error) {
+      console.error("USDT balance refresh error:", error);
+      setBalanceLoadError(t.balanceLoadError);
+      return false;
+    } finally {
+      setBalanceLoading(false);
+    }
+  }
+
+  async function buyWithUsdtBalance() {
+    if (balancePurchaseLoading || balancePurchaseCompleted || !selected) return;
+
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) {
+      alert(t.telegramRequired);
+      return;
+    }
+
+    let requestId = balancePurchaseRequestId;
+    if (!requestId || balancePurchaseRequestStars !== selected.stars) {
+      if (!window.crypto?.randomUUID) {
+        setBalancePurchaseMessage(t.balancePurchaseError);
+        return;
+      }
+      requestId = window.crypto.randomUUID();
+      setBalancePurchaseRequestId(requestId);
+      setBalancePurchaseRequestStars(selected.stars);
+    }
+
+    setBalancePurchaseLoading(true);
+    setBalancePurchaseMessage("");
+    setBalanceInsufficient(false);
+
+    try {
+      const response = await fetch("/api/usdt-balance/purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ initData, stars: selected.stars, requestId })
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        if (response.status === 409) {
+          setBalanceInsufficient(true);
+          setBalancePurchaseMessage(t.balanceInsufficient);
+          return;
+        }
+        throw new Error(result.error || "Balance purchase failed");
+      }
+
+      setProfileData((current) => ({
+        ...(current || {}),
+        balance: result.balance
+      }));
+
+      if (result.notification_pending) {
+        setBalancePurchaseCompleted(false);
+        setBalancePurchaseMessage(t.balanceNotificationPending);
+      } else {
+        setBalancePurchaseCompleted(true);
+        setBalancePurchaseMessage(t.balancePurchaseSuccess);
+        setBalancePurchaseRequestId(null);
+        setBalancePurchaseRequestStars(null);
+      }
+    } catch (error) {
+      console.error("USDT balance purchase error:", error);
+      setBalancePurchaseMessage(t.balancePurchaseError);
+    } finally {
+      setBalancePurchaseLoading(false);
+    }
+  }
+
+    async function createDeposit() {
+    if (depositLoading) return;
+
+    if (!tonAddress || !tonWallet) {
+      alert(t.depositWalletRequired);
+      return;
+    }
+
+    if (tonWallet.account?.chain !== "-239") {
+      alert(t.tonMainnetRequired);
+      return;
+    }
+
+    const initData = window.Telegram?.WebApp?.initData;
+    if (!initData) {
+      alert(t.telegramRequired);
+      return;
+    }
+
+    const amountText = String(depositAmount).trim();
+
+    if (!/^\\d+(?:\\.\\d{1,6})?$/.test(amountText) || Number(amountText) < 0.10) {
+      alert(t.depositMinimum);
+      return;
+    }
+
+    setDepositLoading(true);
+    setDepositData(null);
+
+    try {
+      const response = await fetch("/api/usdt-balance/deposit/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData,
+          amount: amountText,
+          walletAddress: tonAddress
+        })
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.error || "Deposit creation failed");
+      }
+
+      if (!result.sender_jetton_wallet || !result.receiver_address || !result.memo) {
+        throw new Error("Incomplete deposit transaction data");
+      }
+
+      const commentCell = beginCell()
+        .storeUint(0, 32)
+        .storeStringTail(result.memo)
+        .endCell();
+
+      const payload = beginCell()
+        .storeUint(0xf8a7ea5, 32)
+        .storeUint(BigInt(Date.now()), 64)
+        .storeCoins(BigInt(Math.round(Number(result.amount) * 1000000)))
+        .storeAddress(Address.parse(result.receiver_address))
+        .storeAddress(Address.parse(tonAddress))
+        .storeBit(0)
+        .storeCoins(1n)
+        .storeBit(1)
+        .storeRef(commentCell)
+        .endCell()
+        .toBoc()
+        .toString("base64");
+
+      await tonConnectUI.sendTransaction({
+        validUntil: Math.floor(Date.now() / 1000) + 300,
+        messages: [{
+          address: result.sender_jetton_wallet,
+          amount: toNano("0.1").toString(),
+          payload
+        }]
+      });
+
+      setDepositData(result);
+      alert(t.depositSent);
+    } catch (error) {
+      console.error("USDT deposit transaction error:", error);
+      alert(t.depositError);
+    } finally {
+      setDepositLoading(false);
+    }
+  }
+
+
 
   async function loadReferral() {
     setScreen("referral");
@@ -989,7 +1236,11 @@ export default function App() {
 
               setMethod(null);
 
+              setBalancePurchaseMessage("");
+              setBalanceInsufficient(false);
+              setBalancePurchaseCompleted(false);
               setScreen("payment");
+              refreshUsdtBalance();
 
             }}
 
@@ -1022,23 +1273,56 @@ export default function App() {
             </button>
           </div>
           <div className="details-card payment-details">
-            <h2>💎 Wallet</h2>
+            <h2>💰 {t.balancePaymentTitle}</h2>
+            <div className="amount-label">{t.balanceAvailable}</div>
+            {balanceLoading ? (
+              <p className="muted">{t.balanceLoading}</p>
+            ) : profileData ? (
+              <div className="amount-value">
+                {money(profileData.balance || 0)} USDT
+              </div>
+            ) : (
+              <p className="muted">{balanceLoadError || t.balanceLoadError}</p>
+            )}
+
             <div className="amount-label">{t.amount}</div>
-            <div className="amount-value">
-              {money(selected.usd)} USDT
-            </div>
-            <div className="network-notice">
-              <span>✓</span> USDT · TON Network
-            </div>
-            <p className="muted">{t.tonSubtitle}</p>
+            <div className="amount-value">{money(selected.usd)} USDT</div>
+
+            {balancePurchaseMessage && (
+              <p className="muted">{balancePurchaseMessage}</p>
+            )}
+
+            {balanceInsufficient && (
+              <button
+                className="secondary-button large"
+                onClick={() => {
+                  setDepositData(null);
+                  setDepositAmount("0.10");
+                  setScreen("usdt-deposit");
+                }}
+              >
+                {t.balanceTopUp}
+              </button>
+            )}
+
+            {!profileData && !balanceLoading && (
+              <button
+                className="secondary-button large"
+                onClick={refreshUsdtBalance}
+              >
+                {language === "EN" ? "Refresh balance" : language === "RU" ? "Обновить баланс" : "Оновити баланс"}
+              </button>
+            )}
+
             <button
               className="primary-button large"
-              onClick={() => setScreen("ton-test")}
+              onClick={buyWithUsdtBalance}
+              disabled={balancePurchaseLoading || balanceLoading || !profileData || balancePurchaseCompleted}
             >
-              {t.tonPayButton}
+              {balancePurchaseLoading ? t.loading : t.balanceBuy}
             </button>
           </div>
-        </section>
+</section>
       )}
     {screen === "premium" && (
       <section className="content-screen premium-screen">
@@ -1171,6 +1455,7 @@ export default function App() {
             <p>{t.loading}</p>
           </div>
         ) : profileData ? (
+          <>
           <div className="profile-details-card">
             <div className="profile-info-grid">
               <div className="profile-info-item">
@@ -1193,12 +1478,70 @@ export default function App() {
               </div>
             </div>
           </div>
+          <button
+            className="primary-button large"
+            onClick={() => {
+              setDepositData(null);
+              setDepositAmount("0.10");
+              setScreen("usdt-deposit");
+            }}
+          >
+            {t.depositTopUp}
+          </button>
+          </>
         ) : (
           <div className="details-card">
             <p>{t.error}</p>
             <button className="primary-button" onClick={loadProfile}>
               {language === "RU" ? "Попробовать снова" : language === "EN" ? "Try again" : "Спробувати ще раз"}
             </button>
+          </div>
+        )}
+      </section>
+    )}
+
+    {screen === "usdt-deposit" && (
+      <section className="content-screen deposit-screen">
+        <button className="back-button" onClick={() => setScreen("profile")}>
+          ← {t.back}
+        </button>
+
+        <section className="hero">
+          <h1>{t.depositTitle}</h1>
+        </section>
+
+        <div className="details-card deposit-details-card">
+          <label className="deposit-label" htmlFor="deposit-amount">
+            {t.depositAmount}
+          </label>
+          <input
+            id="deposit-amount"
+            className="deposit-amount-input"
+            type="number"
+            min="0.10"
+            step="0.000001"
+            value={depositAmount}
+            onChange={(event) => setDepositAmount(event.target.value)}
+            disabled={depositLoading}
+          />
+          <p className="deposit-hint">{t.depositMinimum}</p>
+
+          <button
+            className="primary-button large"
+            onClick={createDeposit}
+            disabled={depositLoading}
+          >
+            {depositLoading ? t.loading : t.depositCreate}
+          </button>
+        </div>
+
+        {depositData && (
+          <div className="details-card deposit-details-card">
+            <div className="deposit-field">
+              <div className="address-label">{t.depositAmount}</div>
+              <strong>{depositData.amount} USDT</strong>
+            </div>
+            <p className="deposit-hint">{t.depositSent}</p>
           </div>
         )}
       </section>

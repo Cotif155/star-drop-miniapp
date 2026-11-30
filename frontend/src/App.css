@@ -2743,3 +2743,88 @@ html, body {
 
 /* ===== END PROFILE REDESIGN ===== */
 
+
+/* ===== USDT DEPOSIT SCREEN ===== */
+.deposit-screen .deposit-details-card {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 18px;
+}
+
+.deposit-label {
+  color: #f5d98c;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.deposit-amount-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 15px;
+  border: 1px solid rgba(255, 214, 107, 0.35);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+  outline: none;
+}
+
+.deposit-amount-input:focus {
+  border-color: #ffd66b;
+}
+
+.deposit-hint {
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.deposit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  min-width: 0;
+}
+
+.deposit-field strong {
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.deposit-value-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.deposit-value {
+  flex: 1;
+  min-width: 0;
+  word-break: break-all;
+  font-size: 13px;
+}
+
+.deposit-copy-button {
+  flex-shrink: 0;
+  padding: 9px 12px;
+  border: 1px solid rgba(255, 214, 107, 0.4);
+  border-radius: 9px;
+  background: rgba(255, 214, 107, 0.12);
+  color: #ffd66b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.deposit-screen .primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* ===== END USDT DEPOSIT SCREEN ===== */
