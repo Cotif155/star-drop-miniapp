@@ -772,7 +772,7 @@ export default function App() {
 
     const amountText = String(depositAmount).trim();
 
-    if (!/^\\d+(?:\\.\\d{1,6})?$/.test(amountText) || Number(amountText) < 0.10) {
+    if (!/^\d+(?:\.\d{1,6})?$/.test(amountText) || Number(amountText) < 0.10) {
       alert(t.depositMinimum);
       return;
     }
