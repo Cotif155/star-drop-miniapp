@@ -833,7 +833,7 @@ export default function App() {
       alert(t.depositSent);
     } catch (error) {
       console.error("USDT deposit transaction error:", error);
-      alert(t.depositError);
+      alert(error instanceof Error && error.message ? error.message : t.depositError);
     } finally {
       setDepositLoading(false);
     }

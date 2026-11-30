@@ -201,7 +201,9 @@ export function createUsdtBalanceHandlers({
       });
     } catch (error) {
       console.error("USDT deposit creation error:", error);
-      return send(res, 500, { error: "Could not create USDT deposit" });
+      return send(res, 500, {
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   }
 
