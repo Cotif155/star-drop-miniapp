@@ -2934,3 +2934,112 @@ html, body {
 }
 
 /* ===== END FULL SCREEN PROFILE ORANGE BACKGROUND ===== */
+
+
+/* ===== USDT DEPOSIT ORANGE DESIGN ===== */
+
+.app.usdt-deposit-mode {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(
+    145deg,
+    #ffcf70 0%,
+    #ff941f 24%,
+    #e9680b 58%,
+    #a83b08 100%
+  ) !important;
+  background-attachment: fixed !important;
+}
+
+.app.usdt-deposit-mode .topbar {
+  position: relative;
+  justify-content: center;
+}
+
+.app.usdt-deposit-mode .brand {
+  margin: 0 auto;
+  text-align: center;
+}
+
+.app.usdt-deposit-mode .topbar select {
+  position: absolute;
+  right: 0;
+}
+
+.deposit-screen > .back-button {
+  min-height: 48px;
+  padding: 12px 24px !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #9668ed, #6037b5) !important;
+  border: 1px solid rgba(210, 185, 255, 0.55) !important;
+  color: #ffffff !important;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,0.25),
+    0 6px 16px rgba(111, 65, 205, 0.35) !important;
+  animation: none !important;
+}
+
+.deposit-screen > .back-button:active {
+  transform: scale(0.96);
+}
+
+.app.usdt-deposit-mode .deposit-details-card {
+  background: linear-gradient(145deg, #f5f5f5, #dedede) !important;
+  border: 1px solid rgba(255,255,255,0.8) !important;
+  border-radius: 24px !important;
+  padding: 20px;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.9),
+    0 8px 22px rgba(100, 45, 5, 0.2) !important;
+  color: #222222 !important;
+}
+
+.app.usdt-deposit-mode .deposit-label {
+  color: #444444 !important;
+}
+
+.app.usdt-deposit-mode .deposit-amount-input {
+  border: 1px solid #c7c7c7 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #171717 !important;
+}
+
+.app.usdt-deposit-mode .deposit-hint {
+  color: #555555 !important;
+}
+
+.app.usdt-deposit-mode .deposit-field {
+  background: #eeeeee !important;
+  border: 1px solid #d0d0d0 !important;
+  border-radius: 16px !important;
+}
+
+.app.usdt-deposit-mode .deposit-field strong {
+  color: #222222 !important;
+}
+
+.app.usdt-deposit-mode .deposit-screen .primary-button {
+  min-height: 52px;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #f5f5f5, #d2d2d2) !important;
+  border: 1px solid #ffffff !important;
+  color: #242424 !important;
+  font-size: 16px;
+  font-weight: 800;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,0.9),
+    0 5px 12px rgba(0,0,0,0.15) !important;
+}
+
+.app.usdt-deposit-mode .deposit-screen .primary-button:active {
+  transform: scale(0.98);
+}
+
+.app.usdt-deposit-mode .deposit-screen .primary-button:disabled {
+  opacity: 0.6;
+}
+
+/* ===== END USDT DEPOSIT ORANGE DESIGN ===== */
