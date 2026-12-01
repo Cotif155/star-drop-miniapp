@@ -2967,6 +2967,7 @@ html, body {
 }
 
 .deposit-screen > .back-button {
+  margin-top: -10px;
   min-height: 48px;
   padding: 12px 24px !important;
   border-radius: 18px !important;
