@@ -2873,3 +2873,46 @@ html, body {
   width: 100%;
   margin-top: 0 !important;
 }
+
+
+/* ===== PROFILE GLOSSY ORANGE BACKGROUND ===== */
+
+.profile-cards-background {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 28px;
+  background:
+    linear-gradient(
+      145deg,
+      #ffcf70 0%,
+      #ff941f 24%,
+      #e9680b 58%,
+      #a83b08 100%
+    );
+  border: 1px solid rgba(255, 218, 153, 0.8);
+  box-shadow:
+    inset 0 3px 5px rgba(255,255,255,0.38),
+    inset 0 -5px 12px rgba(104, 35, 0, 0.28),
+    0 10px 28px rgba(0,0,0,0.3);
+}
+
+.profile-cards-background .profile-details-card,
+.profile-cards-background .profile-wallet-card,
+.profile-cards-background .profile-deposit-button {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+@media (max-width: 360px) {
+  .profile-cards-background {
+    padding: 12px;
+    gap: 14px;
+  }
+}
+
+/* ===== END PROFILE GLOSSY ORANGE BACKGROUND ===== */

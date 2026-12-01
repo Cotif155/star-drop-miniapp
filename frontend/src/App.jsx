@@ -1066,11 +1066,6 @@ export default function App() {
               <strong>{t.profileTitle}</strong>
               <small>{t.profileBalance}</small>
             </button>
-            <button className="home-menu-card ton-test-menu-card" onClick={() => setScreen("ton-test")}>
-              <span className="home-menu-icon">💎</span>
-              <strong>TON Wallet</strong>
-              <small>Підключення гаманця · ТЕСТ</small>
-            </button>
           </div>
         </>
       )}
@@ -1455,7 +1450,7 @@ export default function App() {
             <p>{t.loading}</p>
           </div>
         ) : profileData ? (
-          <>
+          <div className="profile-cards-background">
           <div className="profile-details-card">
             <div className="profile-info-grid">
               <div className="profile-info-item">
@@ -1496,7 +1491,7 @@ export default function App() {
           >
             {t.depositTopUp}
           </button>
-          </>
+          </div>
         ) : (
           <div className="details-card">
             <p>{t.error}</p>
