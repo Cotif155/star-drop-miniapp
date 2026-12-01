@@ -1478,8 +1478,16 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          <div className="profile-wallet-card">
+            <h2>{t.tonConnectTitle}</h2>
+            <div className="profile-wallet-connect">
+              <TonConnectButton />
+            </div>
+          </div>
+
           <button
-            className="primary-button large"
+            className="primary-button large profile-deposit-button"
             onClick={() => {
               setDepositData(null);
               setDepositAmount("0.10");
