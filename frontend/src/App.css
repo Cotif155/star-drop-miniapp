@@ -2916,3 +2916,21 @@ html, body {
 }
 
 /* ===== END PROFILE GLOSSY ORANGE BACKGROUND ===== */
+
+
+/* ===== FULL SCREEN PROFILE ORANGE BACKGROUND ===== */
+
+.app.profile-mode {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(
+    145deg,
+    #ffcf70 0%,
+    #ff941f 24%,
+    #e9680b 58%,
+    #a83b08 100%
+  ) !important;
+  background-attachment: fixed !important;
+}
+
+/* ===== END FULL SCREEN PROFILE ORANGE BACKGROUND ===== */

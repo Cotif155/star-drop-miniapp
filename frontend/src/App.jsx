@@ -1017,6 +1017,7 @@ export default function App() {
   }
   return (
     <div className={`app ${
+      screen === "profile" ? "profile-mode" :
       screen === "referral" ? "referral-mode" :
       screen === "daily-stars" ? "daily-stars-mode" :
       screen === "catalog" || screen === "stars" ? "catalog-mode" :
