@@ -9,6 +9,7 @@ import { createDailyStarsHandlers } from "./daily-stars.js";
 import { createTonTestHandlers } from "./ton-test.js";
 import { createUsdtBalanceHandlers } from "./usdt-balance.js";
 import { createUsdtDepositScanner } from "./usdt-deposit-scanner.js";
+import { createPromoCodeHandlers } from "./promo-codes.js";
 try {
   process.loadEnvFile(".env");
 } catch {}
@@ -490,6 +491,13 @@ const usdtDepositScanner = createUsdtDepositScanner({
   receiverAddress: process.env.USDT_DEPOSIT_RECEIVER_ADDRESS
 });
 
+const promoCodes = createPromoCodeHandlers({
+  database,
+  telegram,
+  botToken: BOT_TOKEN,
+  adminId: ADMIN_ID
+});
+
 
 async function handleXrocketWebhook(req, res) {
   try {
@@ -725,6 +733,36 @@ if (req.method === "POST" && req.url === "/api/usdt-balance/purchase") {
 
   if (req.method === "POST" && req.url === "/api/daily-stars/withdraw") {
     await dailyStars.withdraw(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/status") {
+    await promoCodes.status(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/redeem") {
+    await promoCodes.redeem(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/admin/list") {
+    await promoCodes.adminList(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/admin/create") {
+    await promoCodes.create(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/admin/code") {
+    await promoCodes.updateCode(req, res);
+    return;
+  }
+
+  if (req.method === "POST" && req.url === "/api/promo/admin/claim") {
+    await promoCodes.updateClaim(req, res);
     return;
   }
 

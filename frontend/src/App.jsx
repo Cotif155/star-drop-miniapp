@@ -118,6 +118,31 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Ім’я користувача",
     profileBalance: "Баланс USDT",
+    promoTitle: "Промокоди",
+    promoPlaceholder: "Введіть промокод",
+    promoActivate: "Активувати",
+    promoLoading: "Перевірка промокоду...",
+    promoSuccess: "Заявку створено! Адміністратор видасть Stars вручну.",
+    promoNotificationPending: "Заявку створено, але сповіщення адміністратору не підтверджено.",
+    promoError: "Не вдалося активувати промокод.",
+    promoHistory: "Мої заявки",
+    promoPending: "Очікує видачі",
+    promoCompleted: "Stars видано",
+    promoDeclined: "Відхилено",
+    promoAdminTitle: "Керування промокодами",
+    promoCreate: "Створити промокод",
+    promoReward: "Кількість Stars",
+    promoMaxActivations: "Максимум активацій",
+    promoActive: "Активний",
+    promoInactive: "Вимкнений",
+    promoDisable: "Вимкнути",
+    promoEnable: "Увімкнути",
+    promoClaims: "Заявки користувачів",
+    promoMarkCompleted: "Stars видано",
+    promoReject: "Відхилити",
+    promoNoClaims: "Заявок поки немає",
+    promoCreateSuccess: "Промокод створено!",
+    promoNoHistory: "Ви ще не активували промокоди.",
     balancePaymentTitle: "Баланс STARS DROP",
     balanceAvailable: "Доступно на балансі",
     balanceLoading: "Завантажуємо баланс...",
@@ -230,6 +255,31 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Имя пользователя",
     profileBalance: "Баланс USDT",
+    promoTitle: "Промокоды",
+    promoPlaceholder: "Введите промокод",
+    promoActivate: "Активировать",
+    promoLoading: "Проверка промокода...",
+    promoSuccess: "Заявка создана! Администратор выдаст Stars вручную.",
+    promoNotificationPending: "Заявка создана, но уведомление администратору не подтверждено.",
+    promoError: "Не удалось активировать промокод.",
+    promoHistory: "Мои заявки",
+    promoPending: "Ожидает выдачи",
+    promoCompleted: "Stars выданы",
+    promoDeclined: "Отклонено",
+    promoAdminTitle: "Управление промокодами",
+    promoCreate: "Создать промокод",
+    promoReward: "Количество Stars",
+    promoMaxActivations: "Максимум активаций",
+    promoActive: "Активен",
+    promoInactive: "Отключён",
+    promoDisable: "Отключить",
+    promoEnable: "Включить",
+    promoClaims: "Заявки пользователей",
+    promoMarkCompleted: "Stars выданы",
+    promoReject: "Отклонить",
+    promoNoClaims: "Заявок пока нет",
+    promoCreateSuccess: "Промокод создан!",
+    promoNoHistory: "Вы ещё не активировали промокоды.",
     balancePaymentTitle: "Баланс STARS DROP",
     balanceAvailable: "Доступно на балансе",
     balanceLoading: "Загружаем баланс...",
@@ -341,6 +391,31 @@ const words = {
     profileTelegramId: "Telegram ID",
     profileUsername: "Username",
     profileBalance: "USDT balance",
+    promoTitle: "Promo codes",
+    promoPlaceholder: "Enter promo code",
+    promoActivate: "Activate",
+    promoLoading: "Checking promo code...",
+    promoSuccess: "Request created! The administrator will send Stars manually.",
+    promoNotificationPending: "Request created, but the admin notification is not confirmed.",
+    promoError: "Could not activate the promo code.",
+    promoHistory: "My requests",
+    promoPending: "Awaiting delivery",
+    promoCompleted: "Stars delivered",
+    promoDeclined: "Declined",
+    promoAdminTitle: "Promo code management",
+    promoCreate: "Create promo code",
+    promoReward: "Stars amount",
+    promoMaxActivations: "Maximum activations",
+    promoActive: "Active",
+    promoInactive: "Disabled",
+    promoDisable: "Disable",
+    promoEnable: "Enable",
+    promoClaims: "User requests",
+    promoMarkCompleted: "Stars delivered",
+    promoReject: "Decline",
+    promoNoClaims: "No requests yet",
+    promoCreateSuccess: "Promo code created!",
+    promoNoHistory: "You haven't activated any promo codes yet.",
     balancePaymentTitle: "STARS DROP balance",
     balanceAvailable: "Available balance",
     balanceLoading: "Loading balance...",
@@ -389,6 +464,17 @@ export default function App() {
   const [dailyNow, setDailyNow] = useState(Date.now());
   const [profileData, setProfileData] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
+
+  const [promoCode, setPromoCode] = useState("");
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoMessage, setPromoMessage] = useState("");
+  const [promoData, setPromoData] = useState(null);
+  const [promoAdminLoading, setPromoAdminLoading] = useState(false);
+  const [promoAdminData, setPromoAdminData] = useState(null);
+  const [promoCreateCode, setPromoCreateCode] = useState("");
+  const [promoCreateReward, setPromoCreateReward] = useState("50");
+  const [promoCreateMax, setPromoCreateMax] = useState("4");
+
   const [depositAmount, setDepositAmount] = useState("0.10");
   const [depositLoading, setDepositLoading] = useState(false);
   const [depositData, setDepositData] = useState(null);
@@ -635,6 +721,173 @@ export default function App() {
     }
   }
 
+  async function loadPromoData() {
+    try {
+      const response = await fetch("/api/promo/status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || ""
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo status failed");
+
+      setPromoData(result);
+
+      if (result.isAdmin) {
+        await loadPromoAdminData();
+      } else {
+        setPromoAdminData(null);
+      }
+    } catch (error) {
+      console.error("Promo status error:", error);
+      setPromoData(null);
+    }
+  }
+
+  async function loadPromoAdminData() {
+    setPromoAdminLoading(true);
+    try {
+      const response = await fetch("/api/promo/admin/list", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || ""
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo admin list failed");
+
+      setPromoAdminData(result);
+    } catch (error) {
+      console.error("Promo admin list error:", error);
+      setPromoAdminData(null);
+    } finally {
+      setPromoAdminLoading(false);
+    }
+  }
+
+  async function redeemPromoCode() {
+    const code = promoCode.trim().toUpperCase();
+    if (!code || promoLoading) return;
+
+    setPromoLoading(true);
+    setPromoMessage("");
+
+    try {
+      const response = await fetch("/api/promo/redeem", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || "",
+          code
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo activation failed");
+
+      setPromoCode("");
+      setPromoMessage(
+        result.notificationPending
+          ? t.promoNotificationPending
+          : t.promoSuccess
+      );
+      await loadPromoData();
+    } catch (error) {
+      console.error("Promo redeem error:", error);
+      setPromoMessage(t.promoError);
+    } finally {
+      setPromoLoading(false);
+    }
+  }
+
+  async function createPromoCode() {
+    if (promoAdminLoading) return;
+
+    const code = promoCreateCode.trim().toUpperCase();
+    const rewardStars = Number(promoCreateReward);
+    const maxActivations = Number(promoCreateMax);
+
+    if (!code || !Number.isInteger(rewardStars) || !Number.isInteger(maxActivations)) {
+      alert(t.promoError);
+      return;
+    }
+
+    setPromoAdminLoading(true);
+    try {
+      const response = await fetch("/api/promo/admin/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || "",
+          code,
+          rewardStars,
+          maxActivations
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo creation failed");
+
+      setPromoCreateCode("");
+      alert(t.promoCreateSuccess);
+      await loadPromoAdminData();
+    } catch (error) {
+      console.error("Promo create error:", error);
+      alert(t.promoError);
+    } finally {
+      setPromoAdminLoading(false);
+    }
+  }
+
+  async function togglePromoCode(id, isActive) {
+    try {
+      const response = await fetch("/api/promo/admin/code", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || "",
+          id,
+          isActive
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo update failed");
+
+      await loadPromoAdminData();
+    } catch (error) {
+      console.error("Promo update error:", error);
+      alert(t.promoError);
+    }
+  }
+
+  async function updatePromoClaim(id, status) {
+    try {
+      const response = await fetch("/api/promo/admin/claim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          initData: window.Telegram?.WebApp?.initData || "",
+          id,
+          status
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Promo claim update failed");
+
+      await loadPromoAdminData();
+    } catch (error) {
+      console.error("Promo claim update error:", error);
+      alert(t.promoError);
+    }
+  }
+
   async function loadProfile() {
     setScreen("profile");
     setProfileLoading(true);
@@ -655,6 +908,7 @@ export default function App() {
       }
 
       setProfileData(result);
+      await loadPromoData();
     } catch (error) {
       console.error("USDT profile error:", error);
       setProfileData(null);
@@ -1453,6 +1707,170 @@ export default function App() {
           </div>
         ) : profileData ? (
           <div className="profile-cards-background">
+          <div className="profile-promo-card">
+            <h2>🎁 {t.promoTitle}</h2>
+
+            <div className="profile-promo-entry">
+              <input
+                type="text"
+                className="profile-promo-input"
+                placeholder={t.promoPlaceholder}
+                value={promoCode}
+                onChange={(event) => setPromoCode(event.target.value.toUpperCase())}
+                maxLength={32}
+                autoComplete="off"
+              />
+              <button
+                type="button"
+                className="profile-promo-button"
+                onClick={redeemPromoCode}
+                disabled={promoLoading || !promoCode.trim()}
+              >
+                {promoLoading ? t.promoLoading : t.promoActivate}
+              </button>
+            </div>
+
+            {promoMessage && (
+              <p className="profile-promo-message">{promoMessage}</p>
+            )}
+
+            <div className="profile-promo-history">
+              <h3>{t.promoHistory}</h3>
+              {promoData?.claims?.length ? (
+                promoData.claims.map((claim) => (
+                  <div className="profile-promo-claim" key={claim.id}>
+                    <div>
+                      <strong>{claim.code}</strong>
+                      <span>{Number(claim.reward_stars)} ⭐</span>
+                    </div>
+                    <span className={`profile-promo-status ${claim.status}`}>
+                      {claim.status === "completed"
+                        ? t.promoCompleted
+                        : claim.status === "declined"
+                          ? t.promoDeclined
+                          : t.promoPending}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="profile-promo-empty">{t.promoNoHistory}</p>
+              )}
+            </div>
+
+            {promoData?.isAdmin && (
+              <div className="profile-promo-admin">
+                <h3>{t.promoAdminTitle}</h3>
+
+                <div className="profile-promo-create">
+                  <input
+                    type="text"
+                    className="profile-promo-input"
+                    placeholder={t.promoPlaceholder}
+                    value={promoCreateCode}
+                    onChange={(event) => setPromoCreateCode(event.target.value.toUpperCase())}
+                    maxLength={32}
+                    autoComplete="off"
+                  />
+                  <input
+                    type="number"
+                    className="profile-promo-input"
+                    placeholder={t.promoReward}
+                    value={promoCreateReward}
+                    onChange={(event) => setPromoCreateReward(event.target.value)}
+                    min="1"
+                    max="1000000"
+                  />
+                  <input
+                    type="number"
+                    className="profile-promo-input"
+                    placeholder={t.promoMaxActivations}
+                    value={promoCreateMax}
+                    onChange={(event) => setPromoCreateMax(event.target.value)}
+                    min="1"
+                    max="1000000"
+                  />
+                  <button
+                    type="button"
+                    className="profile-promo-button"
+                    onClick={createPromoCode}
+                    disabled={promoAdminLoading}
+                  >
+                    {t.promoCreate}
+                  </button>
+                </div>
+
+                <h3>{t.promoTitle}</h3>
+                {promoAdminLoading ? (
+                  <p>{t.loading}</p>
+                ) : promoAdminData?.codes?.length ? (
+                  promoAdminData.codes.map((promo) => (
+                    <div className="profile-promo-admin-row" key={promo.id}>
+                      <div>
+                        <strong>{promo.code}</strong>
+                        <span>
+                          {Number(promo.reward_stars)} ⭐ · {Number(promo.activations_count)}/{Number(promo.max_activations)}
+                        </span>
+                        <span>
+                          {promo.is_active ? t.promoActive : t.promoInactive}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="profile-promo-admin-action"
+                        onClick={() => togglePromoCode(promo.id, !promo.is_active)}
+                      >
+                        {promo.is_active ? t.promoDisable : t.promoEnable}
+                      </button>
+                    </div>
+                  ))
+                ) : (
+                  <p className="profile-promo-empty">{t.promoNoClaims}</p>
+                )}
+
+                <h3>{t.promoClaims}</h3>
+                {promoAdminData?.claims?.length ? (
+                  promoAdminData.claims.map((claim) => (
+                    <div className="profile-promo-admin-claim" key={claim.id}>
+                      <div>
+                        <strong>{claim.code} · {Number(claim.reward_stars)} ⭐</strong>
+                        <span>
+                          @{claim.username || "—"} · ID: {claim.telegram_user_id}
+                        </span>
+                        <span className={`profile-promo-status ${claim.status}`}>
+                          {claim.status === "completed"
+                            ? t.promoCompleted
+                            : claim.status === "declined"
+                              ? t.promoDeclined
+                              : t.promoPending}
+                        </span>
+                      </div>
+                      {claim.status === "pending" && (
+                        <div className="profile-promo-admin-actions">
+                          <button
+                            type="button"
+                            className="profile-promo-admin-action"
+                            onClick={() => updatePromoClaim(claim.id, "completed")}
+                          >
+                            {t.promoMarkCompleted}
+                          </button>
+                          <button
+                            type="button"
+                            className="profile-promo-admin-action"
+                            onClick={() => updatePromoClaim(claim.id, "declined")}
+                          >
+                            {t.promoReject}
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <p className="profile-promo-empty">{t.promoNoClaims}</p>
+                )}
+              </div>
+            )}
+          </div>
+
           <div className="profile-details-card">
             <div className="profile-info-grid">
               <div className="profile-info-item">
